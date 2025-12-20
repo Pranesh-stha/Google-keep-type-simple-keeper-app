@@ -1,4 +1,6 @@
 import React from "react";
+import AddIcon from "@mui/icons-material/Add";
+import { Fab, Zoom } from "@mui/material";
 
 function CreateArea(props) {
     const [noteDetail, setNoteDetail] = React.useState({
