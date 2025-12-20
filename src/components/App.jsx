@@ -1,42 +1,45 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
 import Note from "./Note";
 import CreateArea from "./CreateArea";
 
 function App() {
-  const [details, setDetails] = React.useState([]);
 
-  function addDetail(newDetail) {
-    setDetails((prevDetails) => [...prevDetails, newDetail]);
+  // 1️⃣ Load notes from localStorage (only once)
+  const [notes, setNotes] = useState(() => {
+    const savedNotes = localStorage.getItem("notes");
+    return savedNotes ? JSON.parse(savedNotes) : [];
+  });
+
+  // 2️⃣ Save notes to localStorage whenever notes change
+  useEffect(() => {
+    localStorage.setItem("notes", JSON.stringify(notes));
+  }, [notes]);
+
+  function addNote(newNote) {
+    setNotes(prevNotes => [...prevNotes, newNote]);
   }
 
-  function deleteDetail(id) {
-    setDetails((prevDetails) =>
-      prevDetails.filter((detail, index) => index !== id)
+  function deleteNote(id) {
+    setNotes(prevNotes =>
+      prevNotes.filter((noteItem, index) => index !== id)
     );
   }
-
-  React.useEffect(() => {
-    const storedDetails = JSON.parse(localStorage.getItem("details"));
-    if (storedDetails) {
-      setDetails(storedDetails);
-    }
-  }, []);
-
-  React.useEffect(() => {
-    localStorage.setItem("details", JSON.stringify(details));
-  }, [details]);
-
-  console.log(details);
 
   return (
     <div>
       <Header />
-      <CreateArea onAdd={addDetail} />
-      {details.map((detail, index) => {
-        return <Note key={index} title={detail.title} content={detail.content} id={index} onDelete={deleteDetail} />;
-      })}
+      <CreateArea onAdd={addNote} />
+      {notes.map((noteItem, index) => (
+        <Note
+          key={index}
+          id={index}
+          title={noteItem.title}
+          content={noteItem.content}
+          onDelete={deleteNote}
+        />
+      ))}
       <Footer />
     </div>
   );

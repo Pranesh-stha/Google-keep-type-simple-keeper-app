@@ -1,50 +1,67 @@
-import React from "react";
+import React, { useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
 import { Fab, Zoom } from "@mui/material";
 
 function CreateArea(props) {
-    const [noteDetail, setNoteDetail] = React.useState({
+
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const [note, setNote] = useState({
     title: "",
     content: ""
   });
 
+  function handleChange(event) {
+    const { name, value } = event.target;
 
-  function takeDetail(event) {
-    const {name, value} = event.target;
-    setNoteDetail(prevValue=>{
-      return {
-        ...prevValue,
-        [name]: value
-      };
-    })
-
-    
+    setNote(prevNote => ({
+      ...prevNote,
+      [name]: value
+    }));
   }
 
+  function submitNote(event) {
+    event.preventDefault();
 
-  function butClick(){
-    
-    props.onAdd(noteDetail);
-    setNoteDetail({
-      title: "",
-      content: ""
-    });
+    if (note.title.trim() || note.content.trim()) {
+      props.onAdd(note);
+      setNote({ title: "", content: "" });
+    }
   }
 
-  function onKeypress(event) {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault(); // ⛔ stop going down
-    butClick();
+  function handleKeyDown(event) {
+    if (event.key === "Enter") {
+      event.preventDefault(); 
+      submitNote(event);
+    }
   }
-}
 
+  function expand() {
+    setIsExpanded(true);
+  }
 
   return (
     <div>
-      <form>
-        <input name="title" placeholder="Title" value={noteDetail.title} onChange={takeDetail} />
-        <textarea onKeyDown={onKeypress} name="content" placeholder="Take a note..." rows="3" value={noteDetail.content} onChange={takeDetail} />
-        <button onClick={butClick} onKeyDown={onKeypress} type="button">Add</button>
+      <form className="create-note">
+        {isExpanded ? <input
+          name="title"
+          onChange={handleChange}
+          value={note.title}
+          placeholder="Title"
+        /> : null}
+
+        <textarea
+          onClick={expand}
+          name="content"
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          value={note.content}
+          placeholder="Take a note..."
+          rows={isExpanded ? 3 : 1}
+        />
+        <Zoom in={isExpanded? true : false}>
+          <Fab onClick={submitNote}><AddIcon /></Fab>
+        </Zoom>
       </form>
     </div>
   );
